@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FLAG QUEST™ | Guess the Country</title>
+
+<style>
+  :root{
+    --primary:#2563EB;    /* royal blue */
+    --secondary:#FACC15;  /* gold */
+    --accent:#22C55E;     /* green */
+    --dark:#0F172A;       /* navy */
+    --soft:#F1F5F9;       /* light */
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    background:
+      radial-gradient(900px 450px at 20% 15%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(700px 380px at 85% 30%, rgba(255,255,255,.12), transparent 55%),
+      linear-gradient(135deg, #1E3A8A, var(--primary));
+    padding:18px;
+  }
+
+  /* ---------- TITLE SCREEN ---------- */
+  #startScreen{
+    width:min(520px, 100%);
+    text-align:center;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    margin-bottom:10px;
+  }
+
+  .brandIcon{
+    width:54px; height:54px;
+    border-radius:18px;
+    display:grid; place-items:center;
+    background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.35));
+    box-shadow: 0 14px 28px rgba(0,0,0,.22);
+    font-size:26px;
+    user-select:none;
+    color:#111;
+  }
+
+  .brandText{
+    text-align:left;
+    line-height:1.05;
+  }
+
+  .brandText .name{
+    font-size:34px;
+    font-weight:1000;
+    letter-spacing:1px;
+  }
+  .brandText .name span{ color: var(--secondary); }
+  .brandText .tag{
+    margin-top:6px;
+    font-size:14px;
+    opacity:.95;
+    font-weight:700;
+  }
+
+  .card{
+    margin-top:16px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 22px;
+    padding:16px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.25);
+    backdrop-filter: blur(10px);
+  }
+
+  .cardInner{
+    background:white;
+    color:var(--dark);
+    border-radius: 18px;
+    padding:18px;
+  }
+
+  label{
+    display:block;
+    text-align:left;
+    font-weight:900;
+    margin-top:10px;
+    margin-bottom:6px;
+  }
+
+  input, select{
+    width:100%;
+    padding:12px;
+    border-radius:14px;
+    border:2px solid #E5E7EB;
+    font-size:16px;
+    outline:none;
+  }
+  input:focus, select:focus{
+    border-color:#93C5FD;
+    box-shadow:0 0 0 4px rgba(147,197,253,.35);
+  }
+
+  .startBtn{
+    width:100%;
+    margin-top:14px;
+    padding:14px;
+    border:none;
+    border-radius:16px;
+    font-size:18px;
+    font-weight:1000;
+    cursor:pointer;
+    background: linear-gradient(135deg, var(--secondary), #FDE047);
+    color:#1E293B;
+  }
+  .startBtn:active{ transform: scale(.99); }
+
+  .tiny{
+    margin-top:10px;
+    font-size:12px;
+    opacity:.9;
+  }
+
+  /* ---------- GAME SCREEN ---------- */
+  #game{
+    display:none;
+    width:min(520px, 100%);
+    background:white;
+    color:var(--dark);
+    border-radius: 22px;
+    padding:18px;
+    box-shadow: 0 22px 50px rgba(0,0,0,.35);
+  }
+
+  .topBar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    font-weight:1000;
+  }
+
+  .pill{
+    padding:8px 12px;
+    border-radius:999px;
+    background: var(--soft);
+    border: 1px solid #E2E8F0;
+  }
+
+  .flagWrap{
+    margin:14px 0 10px;
+    background: var(--soft);
+    border:1px solid #E2E8F0;
+    border-radius: 18px;
+    padding:14px;
+    display:flex;
+    justify-content:center;
+  }
+
+  img.flag{
+    width:min(360px, 100%);
+    border-radius:16px;
+    border:4px solid white;
+    box-shadow: 0 14px 26px rgba(2,6,23,.18);
+    background:white;
+  }
+
+  .question{
+    font-weight:1000;
+    font-size:16px;
+    margin:10px 0;
+  }
+
+  .choices{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+  @media (max-width:520px){
+    .choices{ grid-template-columns: 1fr; }
+  }
+
+  .choiceBtn{
+    border:none;
+    border-radius:16px;
+    padding:12px;
+    font-size:16px;
+    font-weight:900;
+    cursor:pointer;
+    background: linear-gradient(135deg, var(--primary), #7C3AED);
+    color:white;
+  }
+  .choiceBtn:hover{ filter: brightness(.98); }
+  .choiceBtn:active{ transform: scale(.99); }
+
+  .message{
+    margin-top:12px;
+    min-height:24px;
+    font-weight:1000;
+  }
+  .good{ color: var(--accent); }
+  .bad{ color: #DC2626; }
+
+  .row{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+
+  .smallBtn{
+    border:none;
+    border-radius:14px;
+    padding:10px 12px;
+    font-weight:900;
+    cursor:pointer;
+    background:#0F172A;
+    color:white;
+  }
+
+  .ghostBtn{
+    border:2px solid #E2E8F0;
+    background:white;
+    color:var(--dark);
+  }
+</style>
+</head>
+
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="startScreen">
+  <div class="brand">
+    <div class="brandIcon">🌍</div>
+    <div class="brandText">
+      <div class="name">FLAG <span>QUEST</span></div>
+      <div class="tag">Play • Guess • Conquer the World</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardInner">
+      <label for="playerName">Player name</label>
+      <input id="playerName" placeholder="e.g. Nas Jr" maxlength="18" />
+
+      <label for="level">Choose level</label>
+      <select id="level">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <button class="startBtn" id="startBtn">▶ Start Game</button>
+      <div class="tiny">Tip: Add more countries in the code to make it bigger.</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="topBar">
+    <div class="pill">🏆 Score: <span id="score">0</span></div>
+    <div class="pill">👤 <span id="nameLabel">Player</span></div>
+    <div class="pill">⭐ <span id="levelLabel">Easy</span></div>
+  </div>
+
+  <div class="flagWrap">
+    <img id="flag" class="flag" src="" alt="Flag">
+  </div>
+
+  <div class="question">Which country is this flag?</div>
+
+  <div id="choices" class="choices"></div>
+
+  <div id="message" class="message"></div>
+
+  <div class="row">
+    <button class="smallBtn ghostBtn" id="nextBtn">🔄 New Flag</button>
+    <button class="smallBtn" id="restartBtn">🧼 Restart</button>
+  </div>
+</div>
+
+<script>
+  // ---------- Data ----------
+  const data = {
+    easy: [
+      { name:"France", code:"fr" },
+      { name:"Japan", code:"jp" },
+      { name:"Brazil", code:"br" },
+      { name:"Canada", code:"ca" },
+      { name:"Australia", code:"au" },
+      { name:"Italy", code:"it" },
+    ],
+    medium: [
+      { name:"Somalia", code:"so" },
+      { name:"Turkey", code:"tr" },
+      { name:"Kenya", code:"ke" },
+      { name:"Morocco", code:"ma" },
+      { name:"Mexico", code:"mx" },
+      { name:"Greece", code:"gr" },
+    ],
+    hard: [
+      { name:"Kazakhstan", code:"kz" },
+      { name:"Azerbaijan", code:"az" },
+      { name:"Sri Lanka", code:"lk" },
+      { name:"Uzbekistan", code:"uz" },
+      { name:"Uruguay", code:"uy" },
+      { name:"Tunisia", code:"tn" },
+    ]
+  };
+
+  const flagURL = (code) => `https://flagcdn.com/w640/${code.toLowerCase()}.png`;
+
+  // ---------- State ----------
+  let score = 0;
+  let level = "easy";
+  let current = null;
+
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+
+  function shuffle(arr){
+    // non-mutating shuffle
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function setMessage(text, kind){
+    const m = $("message");
+    m.className = "message";
+    if(kind) m.classList.add(kind);
+    m.textContent = text;
+  }
+
+  function pickRound(){
+    const list = data[level];
+    current = list[Math.floor(Math.random() * list.length)];
+
+    $("flag").src = flagURL(current.code);
+    $("flag").alt = `Flag of ${current.name}`;
+
+    // Build 4 options:
+    // 1) start with correct answer
+    // 2) add random wrong answers (no duplicates)
+    const wrongPool = list.filter(c => c.name !== current.name);
+    const wrongs = shuffle(wrongPool).slice(0, 3);
+    const options = shuffle([current, ...wrongs]);
+
+    const box = $("choices");
+    box.innerHTML = "";
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "choiceBtn";
+      btn.textContent = opt.name;
+      btn.onclick = () => guess(opt.name);
+      box.appendChild(btn);
+    });
+
+    setMessage("", null);
+  }
+
+  function guess(answer){
+    if(!current) return;
+    if(answer === current.name){
+      score++;
+      $("score").textContent = score;
+      setMessage("🎉 Correct!", "good");
+      setTimeout(pickRound, 600);
+    } else {
+      setMessage("❌ Try again!", "bad");
+    }
+  }
+
+  function startGame(){
+    score = 0;
+    $("score").textContent = score;
+
+    level = $("level").value;
+    $("levelLabel").textContent = level.charAt(0).toUpperCase() + level.slice(1);
+
+    const player = ($("playerName").value || "Player").trim();
+    $("nameLabel").textContent = player || "Player";
+
+    $("startScreen").style.display = "none";
+    $("game").style.display = "block";
+
+    pickRound();
+  }
+
+  function restart(){
+    $("game").style.display = "none";
+    $("startScreen").style.display = "block";
+    $("playerName").focus();
+  }
+
+  // ---------- Events ----------
+  $("startBtn").addEventListener("click", startGame);
+  $("nextBtn").addEventListener("click", pickRound);
+  $("restartBtn").addEventListener("click", restart);
+
+  // Start focus
+  $("playerName").focus();
+</script>
+
+</body>
+</html>
+
